@@ -1,0 +1,16 @@
+{
+  "name": "queuepilot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "api": "node api.mjs",
+    "worker": "node worker.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "redis": "6.4.0"
+  }
+}

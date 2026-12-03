@@ -1,0 +1,80 @@
+{
+  "jobs": 34,
+  "completed": 33,
+  "dead": 1,
+  "peak_ready_replicas": 3,
+  "history": [
+    {
+      "seconds": 0.23,
+      "ready_workers": 1,
+      "terminal_jobs": 0
+    },
+    {
+      "seconds": 3.44,
+      "ready_workers": 1,
+      "terminal_jobs": 1
+    },
+    {
+      "seconds": 6.61,
+      "ready_workers": 1,
+      "terminal_jobs": 2
+    },
+    {
+      "seconds": 9.73,
+      "ready_workers": 3,
+      "terminal_jobs": 3
+    },
+    {
+      "seconds": 12.91,
+      "ready_workers": 3,
+      "terminal_jobs": 7
+    },
+    {
+      "seconds": 16.04,
+      "ready_workers": 3,
+      "terminal_jobs": 10
+    },
+    {
+      "seconds": 19.15,
+      "ready_workers": 3,
+      "terminal_jobs": 13
+    },
+    {
+      "seconds": 22.32,
+      "ready_workers": 3,
+      "terminal_jobs": 19
+    },
+    {
+      "seconds": 25.48,
+      "ready_workers": 3,
+      "terminal_jobs": 22
+    },
+    {
+      "seconds": 28.62,
+      "ready_workers": 3,
+      "terminal_jobs": 25
+    },
+    {
+      "seconds": 31.79,
+      "ready_workers": 3,
+      "terminal_jobs": 31
+    },
+    {
+      "seconds": 34.91,
+      "ready_workers": 3,
+      "terminal_jobs": 32
+    },
+    {
+      "seconds": 38.03,
+      "ready_workers": 3,
+      "terminal_jobs": 33
+    },
+    {
+      "seconds": 41.17,
+      "ready_workers": 1,
+      "terminal_jobs": 34
+    }
+  ],
+  "redis_pod_restart_result_preserved": true,
+  "redis_recovery_seconds": 3.68
+}

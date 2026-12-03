@@ -1,0 +1,28 @@
+services:
+  redis:
+    image: redis:8-alpine
+    command: [redis-server, --appendonly, "yes"]
+    ports: ["127.0.0.1:7639:6379"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+  api:
+    build: .
+    environment: {REDIS_URL: redis://redis:6379}
+    depends_on: {redis: {condition: service_healthy}}
+    ports: ["127.0.0.1:8763:8763"]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:8763/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 4s
+      timeout: 3s
+      retries: 10
+  worker:
+    build: .
+    command: [node, worker.mjs]
+    environment: {REDIS_URL: redis://redis:6379}
+    depends_on: {redis: {condition: service_healthy}}
+volumes:
+  redis-data:

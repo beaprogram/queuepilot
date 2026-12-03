@@ -1,0 +1,19 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: queuepilot-backlog, namespace: queuepilot}
+spec:
+  scaleTargetRef: {name: worker}
+  pollingInterval: 3
+  minReplicaCount: 1
+  maxReplicaCount: 3
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 15
+  triggers:
+    - type: redis
+      metadata:
+        address: redis.queuepilot.svc.cluster.local:6379
+        listName: qp:ready
+        listLength: "4"
