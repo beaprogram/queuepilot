@@ -28,3 +28,39 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  kubernetes:
+    name: Kubernetes scaling and recovery
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Deploy QueuePilot and KEDA to kind
+        run: ./scripts/kind-up.sh
+      - name: Verify backlog scaling and Redis recovery
+        run: |
+          kubectl --kubeconfig build/kubeconfig -n queuepilot port-forward svc/api 8764:8763 > build/port-forward.log 2>&1 &
+          forward_pid=$!
+          trap 'kill "$forward_pid" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 \
+            --max-time 3 http://127.0.0.1:8764/health
+          python3 scripts/k8s_demo.py | tee build/kubernetes-run.json
+          {
+            echo '### QueuePilot Kubernetes verification'
+            echo 'These measurements come from the temporary cluster on this runner.'
+            echo '```json'
+            cat build/kubernetes-run.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Print cluster status on failure
+        if: failure()
+        run: |
+          if test -f build/kubeconfig; then
+            kubectl --kubeconfig build/kubeconfig -n queuepilot get pods,svc,hpa,scaledobject -o wide || true
+            kubectl --kubeconfig build/kubeconfig -n queuepilot get events --sort-by=.metadata.creationTimestamp || true
+          fi
+          if test -f build/port-forward.log; then
+            cat build/port-forward.log
+          fi

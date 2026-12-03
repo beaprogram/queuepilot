@@ -12,8 +12,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--url", default="http://127.0.0.1:8764")
     parser.add_argument("--kubeconfig", default="build/kubeconfig")
+    parser.add_argument("--context", default="kind-queuepilot")
     args = parser.parse_args()
-    command = ["kubectl", "--kubeconfig", args.kubeconfig, "--context", "kind-queuepilot", "-n", "queuepilot"]
+    command = ["kubectl", "--kubeconfig", args.kubeconfig, "--context", args.context, "-n", "queuepilot"]
 
     def request(path, data=None):
         req = Request(args.url+path, data=json.dumps(data).encode() if data is not None else None,

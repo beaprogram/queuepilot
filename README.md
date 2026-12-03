@@ -1,5 +1,7 @@
 # QueuePilot
 
+[![Verify](https://github.com/beaprogram/queuepilot/actions/workflows/verify.yml/badge.svg)](https://github.com/beaprogram/queuepilot/actions/workflows/verify.yml)
+
 A durable document-processing queue with Kubernetes worker autoscaling. The API accepts fictional text jobs with idempotency keys. Workers count lines and hash content. Redis coordinates queued, leased, delayed, completed and dead-letter states using atomic Lua scripts.
 
 ## Run locally
@@ -26,3 +28,9 @@ Redis server time defines the lease deadline. Each claim receives a unique token
 ## Recorded cluster run
 
 In the local kind cluster, KEDA scaled from one to three ready workers within 9.73 seconds. All 34 jobs reached a terminal state by the 41.17-second sample. The 33 successful jobs included the fail-once retry. The deliberately failing job reached the dead-letter queue. The recorded result was unchanged after restarting Redis on its persistent volume, with recovery verified in 3.68 seconds. [Run evidence](docs/kubernetes-evidence.json)
+
+## Continuous verification
+
+GitHub Actions starts a Kubernetes cluster on a Linux runner and runs the same 34-job workload. The run summary reports ready replicas, terminal jobs, and Redis recovery evidence. The cluster exists for the duration of the verification job.
+
+For a dedicated server, see [Deploy QueuePilot to Kubernetes](docs/deployment.md).

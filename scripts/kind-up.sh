@@ -12,12 +12,5 @@ export KUBECONFIG="$config"
 test "$(kubectl config current-context)" = kind-queuepilot
 docker build -t queuepilot:demo .
 kind load docker-image queuepilot:demo --name queuepilot
-helm upgrade --install keda keda --repo https://kedacore.github.io/charts --version 2.21.0 \
-  --namespace keda --create-namespace --wait --timeout 5m
-kubectl apply -f k8s/base.yaml
-kubectl rollout status statefulset/redis -n queuepilot --timeout=160s
-kubectl rollout status deployment/api -n queuepilot --timeout=120s
-kubectl rollout status deployment/worker -n queuepilot --timeout=120s
-kubectl apply -f k8s/scaler.yaml
-kubectl wait -n queuepilot --for=condition=Ready scaledobject/queuepilot-backlog --timeout=120s
+./scripts/deploy-workload.sh kind-queuepilot
 printf 'To expose the API: KUBECONFIG=%s kubectl -n queuepilot port-forward svc/api 8764:8763\n' "$config"
