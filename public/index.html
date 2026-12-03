@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QueuePilot · Job console</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="shell top">
+    <strong class="brand"><span class="mark" aria-hidden="true">↳</span> QueuePilot</strong>
+    <a href="https://github.com/beaprogram/queuepilot">Source on GitHub ↗</a>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <h1>Document job console</h1>
+      <p>Send a sample document to a real queue and follow it through processing, retries, or the dead-letter queue.</p>
+    </section>
+    <section aria-labelledby="metrics-title" class="telemetry">
+      <div class="section-title"><h2 id="metrics-title">Live queue</h2><button id="refresh" class="link-button" type="button">Refresh</button></div>
+      <dl class="metrics">
+        <div><dt>Ready</dt><dd id="ready">–</dd></div>
+        <div><dt>Processing</dt><dd id="inflight">–</dd></div>
+        <div><dt>Retry scheduled</dt><dd id="delayed">–</dd></div>
+        <div><dt>Dead-lettered</dt><dd id="dead">–</dd></div>
+      </dl>
+      <p id="metrics-error" class="notice" hidden>Queue metrics are temporarily unavailable.</p>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="jobs-title">
+        <h2 id="jobs-title">Run a sample job</h2>
+        <form id="scenarios">
+          <button name="scenario" value="normal" type="submit"><strong>Process a document</strong><span>Count lines and compute its SHA-256 checksum.</span></button>
+          <button name="scenario" value="failOnce" type="submit"><strong>Recover from a failure</strong><span>Fail the first attempt and complete on retry.</span></button>
+          <button name="scenario" value="alwaysFail" type="submit"><strong>Send to the dead-letter queue</strong><span>Record the failure after three attempts.</span></button>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="result-title">
+        <h2 id="result-title">Latest result</h2>
+        <p id="run-status" role="status" aria-atomic="true">Choose a sample job to see its progress.</p>
+        <dl id="job-details" class="job-details" hidden>
+          <div><dt>Job ID</dt><dd id="job-id"></dd></div>
+          <div><dt>Attempts</dt><dd id="attempts"></dd></div>
+          <div id="result-row" hidden><dt>Output</dt><dd id="job-result"></dd></div>
+        </dl>
+      </section>
+    </div>
+    <footer><p>This deployment runs one worker. <a href="https://github.com/beaprogram/queuepilot/actions/workflows/verify.yml">See Kubernetes scaling and recovery tests ↗</a></p></footer>
+  </main>
+</body>
+</html>

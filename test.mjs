@@ -58,3 +58,31 @@ test('HTTP acceptance, idempotency, retries, dead letters and stale worker fenci
     await queue.close()
   }
 })
+
+test('public API constrains submissions, preserves replays and caps the active backlog', async () => {
+  const queue = await connect({prefix:'public-test-'+randomUUID(),bounded:true})
+  const api = createApi(queue,{origin:'https://example.invalid'})
+  api.listen(0,'127.0.0.1')
+  await once(api,'listening')
+  const endpoint = `http://127.0.0.1:${api.address().port}`
+  const submit = (id, body, origin = 'https://example.invalid') => fetch(endpoint+'/jobs',{
+    method:'POST',headers:{Origin:origin,'Content-Type':'application/json','Idempotency-Key':id},
+    body:JSON.stringify(body),
+  })
+  try {
+    const id = randomUUID()
+    const sample = {scenario:'failOnce'}
+    assert.equal((await submit(id,sample,'https://elsewhere.invalid')).status,403)
+    assert.equal((await submit(id,{mode:'normal',text:'arbitrary input'})).status,422)
+    assert.equal((await submit(id,sample)).status,202)
+    const submissions = await Promise.all(Array.from({length:25},() => submit(randomUUID(),{scenario:'normal'})))
+    assert.equal(submissions.filter(response => response.status === 202).length,23)
+    assert.equal(submissions.filter(response => response.status === 429).length,2)
+    assert.equal((await submit(id,sample)).status,200)
+    assert.equal((await submit(id,{scenario:'normal'})).status,409)
+    assert.equal((await queue.depths()).ready,24)
+  } finally {
+    await new Promise(resolve => api.close(resolve))
+    await queue.close()
+  }
+})

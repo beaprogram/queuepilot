@@ -34,3 +34,9 @@ In the local kind cluster, KEDA scaled from one to three ready workers within 9.
 GitHub Actions starts a Kubernetes cluster on a Linux runner and runs the same 34-job workload. The run summary reports ready replicas, terminal jobs, and Redis recovery evidence. The cluster exists for the duration of the verification job.
 
 For a dedicated server, see [Deploy QueuePilot to Kubernetes](docs/deployment.md).
+
+## Public web deployment
+
+The Render blueprint runs the job console and a single worker on one free web service. Set `REDIS_URL` to a dedicated TLS-enabled Valkey or Redis connection in the service's secret settings. For Aiven Valkey, use the `rediss://` scheme with the endpoint and credentials Aiven provides. The hosted queue accepts built-in sample workloads, limits concurrent and per-minute admissions, and retains up to 500 jobs. Kubernetes scaling is verified in the separate cluster workflow.
+
+Use `node verify-hosted.mjs https://your-service.onrender.com` to check normal processing, retry, and dead-letter behavior. Render can pause the worker while the service is idle. Queued jobs and leases remain in the external store so processing can resume when the web service wakes.

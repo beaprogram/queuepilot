@@ -10,6 +10,22 @@ const scripts = {
       if job.digest ~= digest then return {'conflict'} end
       return {'replayed', previous}
     end
+    if ARGV[4] == 'true' then
+      local accepted = tonumber(redis.call('GET', KEYS[7]) or '0')
+      local outstanding = redis.call('LLEN', KEYS[2]) + redis.call('ZCARD', KEYS[3]) + redis.call('ZCARD', KEYS[4])
+      if accepted >= 45 or outstanding >= 24 then return {'busy'} end
+      if redis.call('HLEN', KEYS[1]) >= 500 then
+        local oldest = redis.call('LPOP', KEYS[6])
+        if not oldest then return {'busy'} end
+        redis.call('HDEL', KEYS[1], oldest)
+        redis.call('LREM', KEYS[5], 1, oldest)
+      end
+      if accepted == 0 then
+        redis.call('SET', KEYS[7], 1, 'EX', 60)
+      else
+        redis.call('INCR', KEYS[7])
+      end
+    end
     local job = cjson.decode(payload)
     job.id = id
     job.digest = digest
@@ -34,6 +50,7 @@ const scripts = {
             job.state = 'dead'
             job.reason = 'lease expired after final attempt'
             redis.call('RPUSH', KEYS[5], id)
+            if ARGV[3] == 'true' then redis.call('RPUSH', KEYS[6], id) end
           else
             job.state = 'queued'
             redis.call('RPUSH', KEYS[2], id)
@@ -77,22 +94,28 @@ const scripts = {
       job.reason = details
       redis.call('RPUSH', KEYS[5], id)
     end
+    if ARGV[5] == 'true' and (job.state == 'completed' or job.state == 'dead') then
+      redis.call('RPUSH', KEYS[6], id)
+    end
     redis.call('HSET', KEYS[1], id, cjson.encode(job))
     return 1
   `,
 }
 
-export async function connect({ url = process.env.REDIS_URL || 'redis://127.0.0.1:7639', prefix = 'qp' } = {}) {
-  const client = createClient({ url, socket:{connectTimeout:3000} })
+export async function connect({ url = process.env.REDIS_URL || 'redis://127.0.0.1:7639', prefix = 'qp', bounded = false } = {}) {
+  const socket = { connectTimeout: 3000 }
+  const address = new URL(url)
+  if (address.protocol === 'rediss:') socket.servername = address.hostname
+  const client = createClient({ url, socket })
   client.on('error', () => {})
   await client.connect()
-  const keys = ['jobs','ready','leases','delayed','dead'].map(key => prefix + ':' + key)
+  const keys = ['jobs','ready','leases','delayed','dead','terminal','admissions'].map(key => prefix + ':' + key)
   const execute = (name, ...args) => client.eval(scripts[name], {keys,arguments:args.map(String)})
   return {
     async enqueue(id, payload) {
       const encoded = JSON.stringify(payload)
       const digest = createHash('sha256').update(encoded).digest('hex')
-      const [status, record] = await execute('enqueue', id, encoded, digest)
+      const [status, record] = await execute('enqueue', id, encoded, digest, bounded)
       return {status, job:record ? JSON.parse(record) : undefined}
     },
     async get(id) {
@@ -100,10 +123,10 @@ export async function connect({ url = process.env.REDIS_URL || 'redis://127.0.0.
       return record ? JSON.parse(record) : undefined
     },
     async claim(lease) {
-      const record = await execute('claim', randomUUID(), lease)
+      const record = await execute('claim', randomUUID(), lease, bounded)
       return record ? JSON.parse(record) : undefined
     },
-    finish(job, outcome, detail) { return execute('finish', job.id, job.token, outcome, detail) },
+    finish(job, outcome, detail) { return execute('finish', job.id, job.token, outcome, detail, bounded) },
     async depths() {
       const [ready, inflight, delayed, dead] = await Promise.all([
         client.lLen(keys[1]), client.zCard(keys[2]), client.zCard(keys[3]), client.lLen(keys[4]),

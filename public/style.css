@@ -1,0 +1,35 @@
+:root {color-scheme: dark; --bg: #10161a; --panel: #182126; --border: #35444b; --text: #f3f7f8; --muted: #b3c1c7; --accent: #acf3cf; font: 100%/1.55 system-ui, sans-serif;}
+* {box-sizing: border-box;}
+body {margin: 0; background: var(--bg); color: var(--text);}
+a, .link-button {color: var(--accent); text-underline-offset: .25em;}
+.shell {width: min(calc(100% - 2rem), 62rem); margin-inline: auto;}
+.top {display: flex; justify-content: space-between; align-items: center; gap: 1.25rem; padding-block: 1.1rem; border-bottom: 1px solid var(--border);}
+.brand {display: flex; align-items: center; gap: .55rem;}
+.mark {color: var(--bg); background: var(--accent); border-radius: .35rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem;}
+.intro {padding-block: clamp(1.8rem, 6vw, 3.5rem) 1.4rem;}
+h1 {margin: 0; font-size: clamp(2.1rem, 6vw, 3.65rem); letter-spacing: -.045em; line-height: 1.13;}
+h2 {margin: 0; font-size: 1.11rem;}
+p {margin: .55rem 0 0; color: var(--muted);}
+.intro p {max-width: 55ch;}
+.telemetry, .panel {background: var(--panel); border: 1px solid var(--border); border-radius: .65rem; padding: 1.2rem;}
+.section-title {display: flex; align-items: center; justify-content: space-between; gap: .75rem;}
+.link-button {font: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer; padding: .25rem;}
+.metrics {display: grid; grid-template-columns: repeat(4,1fr); gap: .8rem; margin: .9rem 0 0;}
+.metrics div {background: var(--bg); padding: .65rem .85rem; border-radius: .35rem; border: 1px solid var(--border);}
+dt {color: var(--muted); font-size: .9rem;}
+dd {margin: 0;}
+.metrics dd {font-size: 1.6rem; font-variant-numeric: tabular-nums;}
+.workspace {display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; margin-top: 1rem;}
+#scenarios {display: grid; gap: .6rem; margin-top: .9rem;}
+#scenarios button {font: inherit; color: var(--text); text-align: left; background: var(--bg); border: 1px solid var(--border); padding: .65rem .8rem; border-radius: .4rem; cursor: pointer;}
+#scenarios button:hover:not(:disabled) {border-color: var(--accent);}
+#scenarios button span {display: block; font-size: .9rem; color: var(--muted);}
+#scenarios button:disabled {opacity: .65; cursor: wait;}
+:focus-visible {outline: 2px solid var(--accent); outline-offset: 3px;}
+#run-status {color: var(--accent);}
+.job-details {margin: .7rem 0 0;}
+.job-details div {padding-block: .5rem; border-bottom: 1px solid var(--border);}
+.job-details dd {overflow-wrap: anywhere; font: .88rem/1.7 ui-monospace, monospace;}
+.notice {font-size: .9rem;}
+footer {padding-block: 1rem 2rem; font-size: .9rem;}
+@media (max-width: 42rem) {.metrics {grid-template-columns: repeat(2,1fr);} .workspace {grid-template-columns: 1fr;}}

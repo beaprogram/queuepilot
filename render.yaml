@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: queuepilot
+    runtime: docker
+    plan: free
+    dockerCommand: node hosted.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: REDIS_URL
+        sync: false
