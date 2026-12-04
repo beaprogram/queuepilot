@@ -1,5 +1,7 @@
 # QueuePilot
 
+[Open the live job console](https://queuepilot-8mk6.onrender.com/). Run a sample job to see normal processing, retry, or dead-lettering. The free service can take about a minute to wake after inactivity.
+
 [![Verify](https://github.com/beaprogram/queuepilot/actions/workflows/verify.yml/badge.svg)](https://github.com/beaprogram/queuepilot/actions/workflows/verify.yml)
 
 A durable document-processing queue with Kubernetes worker autoscaling. The API accepts fictional text jobs with idempotency keys. Workers count lines and hash content. Redis coordinates queued, leased, delayed, completed and dead-letter states using atomic Lua scripts.
